@@ -18,6 +18,7 @@ def main():
     parser.add_argument("--device", choices=["mps", "cuda", "cpu"], default="mps")
     parser.add_argument("--batch", type=int, default=12)
     parser.add_argument("--steps", type=int, default=10000)
+    parser.add_argument("--rates", nargs="+", type=float, default=RATES, help="Muon learning rates to run")
     args = parser.parse_args()
     if min(args.batch, args.steps) < 1:
         parser.error("batch and steps must be positive")
@@ -26,7 +27,7 @@ def main():
     for seed in args.seeds:
         paired = None
         for method in args.methods:
-            for lr in ([None] if method == "adam" else RATES):
+            for lr in ([None] if method == "adam" else args.rates):
                 label = method if lr is None else f"{method}_lr{lr}"
                 if (args.batch, args.steps) != (12, 10000):
                     label += f"_b{args.batch}_s{args.steps}"
